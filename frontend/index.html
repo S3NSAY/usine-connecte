@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tableau de bord · Usine Connectée</title>
+  <script>
+    // Applique le thème enregistré avant l'affichage (évite un flash blanc)
+    try {
+      document.documentElement.setAttribute('data-bs-theme', localStorage.getItem('uc-theme')
+        || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+    } catch (e) { /* stockage indisponible : thème clair */ }
+  </script>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav class="navbar navbar-expand-md navbar-dark uc-navbar sticky-top">
+    <div class="container-xl">
+      <a class="navbar-brand d-flex align-items-center" href="index.html">
+        <span class="uc-logo"><i class="bi bi-cpu"></i></span>Usine Connectée
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Ouvrir le menu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="menu">
+        <ul class="navbar-nav me-auto gap-md-1">
+          <li class="nav-item"><a class="nav-link active" aria-current="page" href="index.html"><i class="bi bi-speedometer2 me-1"></i>Tableau de bord</a></li>
+          <li class="nav-item"><a class="nav-link" href="configuration.html"><i class="bi bi-sliders me-1"></i>Configuration</a></li>
+          <li class="nav-item"><a class="nav-link" href="historique.html"><i class="bi bi-clock-history me-1"></i>Historique</a></li>
+        </ul>
+        <div class="d-flex align-items-center gap-3 py-2 py-md-0">
+          <span id="etat-serveur" class="uc-sante d-flex align-items-center"><span class="uc-pastille attente me-2"></span>Connexion…</span>
+          <button id="bouton-theme" class="btn btn-sm btn-outline-light" type="button" title="Changer de thème" aria-label="Changer de thème"><i class="bi bi-moon-stars"></i></button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container-xl py-4">
+    <div class="uc-entete d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+      <div>
+        <h1>Tableau de bord</h1>
+        <p>Supervision en temps réel des variables automates</p>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <label for="choix-fenetre" class="small text-body-secondary text-nowrap">Points affichés</label>
+        <select id="choix-fenetre" class="form-select form-select-sm" style="width: auto;">
+          <option value="30">30</option>
+          <option value="60" selected>60</option>
+          <option value="150">150</option>
+          <option value="300">300</option>
+        </select>
+        <button id="bouton-pause" class="btn btn-sm btn-outline-secondary text-nowrap" type="button">
+          <i class="bi bi-pause-fill"></i> Pause
+        </button>
+      </div>
+    </div>
+
+    <!-- Indicateurs généraux -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3">
+        <div class="uc-carte uc-kpi d-flex justify-content-between align-items-start">
+          <div><div class="uc-kpi-libelle">Surveillées</div><div class="uc-kpi-valeur" id="kpi-total">—</div></div>
+          <i class="bi bi-activity text-body-secondary"></i>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="uc-carte uc-kpi d-flex justify-content-between align-items-start">
+          <div><div class="uc-kpi-libelle">En ligne</div><div class="uc-kpi-valeur" id="kpi-en-ligne">—</div></div>
+          <i class="bi bi-wifi" style="color: var(--uc-ok)"></i>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="uc-carte uc-kpi d-flex justify-content-between align-items-start">
+          <div><div class="uc-kpi-libelle">En alerte</div><div class="uc-kpi-valeur" id="kpi-alertes">—</div></div>
+          <i class="bi bi-exclamation-triangle" style="color: var(--uc-alerte)"></i>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="uc-carte uc-kpi d-flex justify-content-between align-items-start">
+          <div><div class="uc-kpi-libelle">Mise à jour</div><div class="uc-kpi-valeur" id="kpi-maj">—</div></div>
+          <i class="bi bi-arrow-repeat text-body-secondary"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Une carte par variable surveillée (générée par js/dashboard.js) -->
+    <div id="grille-variables" class="row g-3"></div>
+
+    <div id="etat-vide" class="uc-carte uc-vide d-none">
+      <i class="bi bi-diagram-3"></i>
+      <h2 class="h5">Aucune variable surveillée</h2>
+      <p class="mb-3">Ajoutez une variable d'automate à surveiller pour voir ses valeurs en direct.</p>
+      <a href="configuration.html" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Configurer une variable</a>
+    </div>
+
+    <p id="info-pause" class="small text-body-secondary mt-3 d-none"></p>
+  </main>
+
+  <div id="notifications" class="toast-container position-fixed bottom-0 end-0 p-3"></div>
+
+  <script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="vendor/chartjs/chart.umd.min.js"></script>
+  <script type="module" src="js/dashboard.js"></script>
+</body>
+</html>
