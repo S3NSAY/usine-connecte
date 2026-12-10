@@ -1,0 +1,188 @@
+/* ==========================================================================
+   Usine Connectée : styles communs aux 3 pages (complète Bootstrap 5)
+   ========================================================================== */
+
+:root,
+[data-bs-theme="light"] {
+  --uc-fond: #f2f4f7;
+  --uc-surface: #ffffff;
+  --uc-bordure: #e3e7ed;
+  --uc-texte-doux: #64707d;
+  --uc-accent: #0f766e;
+  --uc-accent-fonce: #115e59;
+  --uc-accent-clair: rgba(15, 118, 110, 0.12);
+  --uc-ok: #16a34a;
+  --uc-alerte: #dc2626;
+  --uc-attente: #d97706;
+  --uc-inactif: #94a3b8;
+  --uc-barre: #0f1720;
+  --uc-ombre: 0 1px 2px rgba(15, 23, 32, 0.06), 0 1px 1px rgba(15, 23, 32, 0.04);
+}
+
+[data-bs-theme="dark"] {
+  --uc-fond: #0c1117;
+  --uc-surface: #141b23;
+  --uc-bordure: #243040;
+  --uc-texte-doux: #8b98a8;
+  --uc-accent: #2dd4bf;
+  --uc-accent-fonce: #14b8a6;
+  --uc-accent-clair: rgba(45, 212, 191, 0.14);
+  --uc-ok: #22c55e;
+  --uc-alerte: #f87171;
+  --uc-attente: #fbbf24;
+  --uc-inactif: #64748b;
+  --uc-barre: #080c11;
+  --uc-ombre: none;
+  --bs-body-bg: #0c1117;
+  --bs-border-color: #243040;
+}
+
+body {
+  background: var(--uc-fond);
+  min-height: 100vh;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Couleur principale (boutons, liens, focus) ---- */
+.btn-primary {
+  --bs-btn-bg: var(--uc-accent);
+  --bs-btn-border-color: var(--uc-accent);
+  --bs-btn-hover-bg: var(--uc-accent-fonce);
+  --bs-btn-hover-border-color: var(--uc-accent-fonce);
+  --bs-btn-active-bg: var(--uc-accent-fonce);
+  --bs-btn-active-border-color: var(--uc-accent-fonce);
+  --bs-btn-disabled-bg: var(--uc-accent);
+  --bs-btn-disabled-border-color: var(--uc-accent);
+}
+[data-bs-theme="dark"] .btn-primary { --bs-btn-color: #04201d; --bs-btn-hover-color: #04201d; --bs-btn-active-color: #04201d; }
+
+.btn-outline-primary {
+  --bs-btn-color: var(--uc-accent);
+  --bs-btn-border-color: var(--uc-accent);
+  --bs-btn-hover-bg: var(--uc-accent);
+  --bs-btn-hover-border-color: var(--uc-accent);
+  --bs-btn-active-bg: var(--uc-accent-fonce);
+  --bs-btn-active-border-color: var(--uc-accent-fonce);
+}
+[data-bs-theme="dark"] .btn-outline-primary { --bs-btn-hover-color: #04201d; --bs-btn-active-color: #04201d; }
+
+a { color: var(--uc-accent); }
+.form-control:focus, .form-select:focus, .form-check-input:focus {
+  border-color: var(--uc-accent);
+  box-shadow: 0 0 0 0.2rem var(--uc-accent-clair);
+}
+.form-check-input:checked { background-color: var(--uc-accent); border-color: var(--uc-accent); }
+
+/* ---- Barre de navigation ---- */
+.uc-navbar {
+  background: var(--uc-barre);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.uc-navbar .navbar-brand { font-weight: 650; letter-spacing: 0.01em; }
+.uc-logo {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: #0f766e;
+  color: #fff;
+  margin-right: 0.5rem;
+}
+.uc-navbar .nav-link { color: rgba(255, 255, 255, 0.7); border-radius: 6px; padding: 0.4rem 0.75rem !important; }
+.uc-navbar .nav-link:hover { color: #fff; }
+.uc-navbar .nav-link.active { color: #fff; background: rgba(255, 255, 255, 0.1); }
+.uc-sante { font-size: 0.8rem; color: rgba(255, 255, 255, 0.75); white-space: nowrap; }
+
+/* ---- Pastilles d'état ---- */
+.uc-pastille {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--uc-inactif);
+  flex-shrink: 0;
+}
+.uc-pastille.en_ligne, .uc-pastille.ok { background: var(--uc-ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--uc-ok) 22%, transparent); }
+.uc-pastille.hors_ligne, .uc-pastille.erreur { background: var(--uc-alerte); box-shadow: 0 0 0 3px color-mix(in srgb, var(--uc-alerte) 22%, transparent); }
+.uc-pastille.attente { background: var(--uc-attente); }
+.uc-pastille.en_ligne { animation: uc-pulse 2s ease-in-out infinite; }
+@keyframes uc-pulse { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--uc-ok) 10%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .uc-pastille.en_ligne { animation: none; } }
+
+/* ---- En-tête de page ---- */
+.uc-entete h1 { font-size: 1.5rem; font-weight: 650; margin: 0; }
+.uc-entete p { color: var(--uc-texte-doux); margin: 0.15rem 0 0; }
+
+/* ---- Cartes ---- */
+.uc-carte {
+  background: var(--uc-surface);
+  border: 1px solid var(--uc-bordure);
+  border-radius: 12px;
+  box-shadow: var(--uc-ombre);
+}
+.uc-carte > .card-header {
+  background: transparent;
+  border-bottom: 1px solid var(--uc-bordure);
+  font-weight: 600;
+  padding: 0.85rem 1.1rem;
+}
+
+/* ---- Indicateurs (KPI) ---- */
+.uc-kpi { padding: 0.9rem 1.1rem; }
+.uc-kpi-libelle { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--uc-texte-doux); }
+.uc-kpi-valeur { font-size: 1.6rem; font-weight: 650; line-height: 1.2; }
+.uc-kpi .bi { font-size: 1.3rem; opacity: 0.85; }
+
+/* ---- Cartes de variables (tableau de bord) ---- */
+.uc-variable { transition: border-color 0.2s, box-shadow 0.2s; height: 100%; }
+.uc-variable.alerte { border-color: var(--uc-alerte); box-shadow: 0 0 0 1px var(--uc-alerte) inset; }
+.uc-variable.hors_ligne .uc-valeur { color: var(--uc-texte-doux); }
+.uc-variable-nom { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.uc-valeur { font-size: 2.1rem; font-weight: 700; line-height: 1.1; letter-spacing: -0.01em; }
+.uc-unite { font-size: 1rem; font-weight: 500; color: var(--uc-texte-doux); margin-left: 0.25rem; }
+.uc-meta { font-size: 0.78rem; color: var(--uc-texte-doux); }
+.uc-graphique { position: relative; height: 140px; }
+.uc-graphique-grand { position: relative; height: 380px; }
+.uc-badge-alerte { background: color-mix(in srgb, var(--uc-alerte) 14%, transparent); color: var(--uc-alerte); font-weight: 600; }
+.uc-badge-doux { background: var(--uc-accent-clair); color: var(--uc-accent); font-weight: 600; }
+
+/* ---- Formulaire de configuration ---- */
+.uc-section-titre {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--uc-texte-doux);
+  margin: 1.1rem 0 0.6rem;
+}
+.uc-section-titre:first-child { margin-top: 0; }
+.form-text { font-size: 0.78rem; }
+
+/* ---- Tableau ---- */
+.uc-table { margin: 0; }
+.uc-table th {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--uc-texte-doux);
+  font-weight: 600;
+  background: transparent;
+  white-space: nowrap;
+}
+.uc-table td { vertical-align: middle; background: transparent; }
+.uc-table tr.en-edition td { background: var(--uc-accent-clair); }
+.uc-table tr.inactif td:not(:last-child) { opacity: 0.55; }
+.uc-actions { white-space: nowrap; }
+
+/* ---- État vide ---- */
+.uc-vide { text-align: center; padding: 3.5rem 1rem; color: var(--uc-texte-doux); }
+.uc-vide .bi { font-size: 2.5rem; display: block; margin-bottom: 0.75rem; color: var(--uc-accent); }
+
+/* ---- Notifications ---- */
+.toast-container { z-index: 1100; }
+
+@media (max-width: 575.98px) {
+  .uc-valeur { font-size: 1.8rem; }
+  .uc-graphique-grand { height: 280px; }
+}
