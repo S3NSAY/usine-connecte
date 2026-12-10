@@ -1,0 +1,36 @@
+# =====================================================================
+#  Usine Connectée : services Docker
+#  Étape 1 : la base de données MariaDB (les autres services suivront)
+#
+#    docker compose up -d
+# =====================================================================
+
+name: usine-connectee
+
+services:
+
+  # --- Base de données (image officielle MariaDB) ----------------------
+  db:
+    image: mariadb:11.4
+    container_name: usine-db
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root_pwd}
+      MARIADB_DATABASE: usine_connectee
+      MARIADB_USER: ${DB_USER:-usine}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-usine_pwd}
+      TZ: ${TZ:-Europe/Paris}
+    volumes:
+      - db_data:/var/lib/mysql                                     # données conservées entre deux redémarrages
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro # création des tables au 1er démarrage
+    ports:
+      - "127.0.0.1:3307:3306"  # accès depuis ce PC uniquement (outils de développement)
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+volumes:
+  db_data:
