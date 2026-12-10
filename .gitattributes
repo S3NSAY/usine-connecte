@@ -1,0 +1,5 @@
+# Fins de ligne Unix pour tous les fichiers texte (évite les soucis Windows / Docker)
+* text=auto eol=lf
+*.png binary
+*.woff binary
+*.woff2 binary
