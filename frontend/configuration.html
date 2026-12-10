@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="fr" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Configuration · Usine Connectée</title>
+  <script>
+    try {
+      document.documentElement.setAttribute('data-bs-theme', localStorage.getItem('uc-theme')
+        || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+    } catch (e) { /* stockage indisponible : thème clair */ }
+  </script>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav class="navbar navbar-expand-md navbar-dark uc-navbar sticky-top">
+    <div class="container-xl">
+      <a class="navbar-brand d-flex align-items-center" href="index.html">
+        <span class="uc-logo"><i class="bi bi-cpu"></i></span>Usine Connectée
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Ouvrir le menu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="menu">
+        <ul class="navbar-nav me-auto gap-md-1">
+          <li class="nav-item"><a class="nav-link" href="index.html"><i class="bi bi-speedometer2 me-1"></i>Tableau de bord</a></li>
+          <li class="nav-item"><a class="nav-link active" aria-current="page" href="configuration.html"><i class="bi bi-sliders me-1"></i>Configuration</a></li>
+          <li class="nav-item"><a class="nav-link" href="historique.html"><i class="bi bi-clock-history me-1"></i>Historique</a></li>
+        </ul>
+        <div class="d-flex align-items-center gap-3 py-2 py-md-0">
+          <span id="etat-serveur" class="uc-sante d-flex align-items-center"><span class="uc-pastille attente me-2"></span>Connexion…</span>
+          <button id="bouton-theme" class="btn btn-sm btn-outline-light" type="button" title="Changer de thème" aria-label="Changer de thème"><i class="bi bi-moon-stars"></i></button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container-xl py-4">
+    <div class="uc-entete mb-4">
+      <h1>Configuration</h1>
+      <p>Définissez les automates et les variables à surveiller</p>
+    </div>
+
+    <div class="row g-4">
+      <!-- Formulaire d'ajout / modification -->
+      <div class="col-lg-5">
+        <form id="formulaire" class="card uc-carte" novalidate>
+          <div class="card-header d-flex align-items-center justify-content-between gap-2">
+            <span id="titre-formulaire"><i class="bi bi-plus-circle me-2"></i>Nouvelle variable</span>
+            <div class="dropdown">
+              <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-magic me-1"></i>Exemples
+              </button>
+              <ul id="liste-exemples" class="dropdown-menu dropdown-menu-end"></ul>
+            </div>
+          </div>
+          <div class="card-body">
+            <h3 class="uc-section-titre">Identification</h3>
+            <div class="row g-2">
+              <div class="col-8">
+                <label for="nom" class="form-label">Nom de la variable</label>
+                <input id="nom" name="nom" class="form-control" maxlength="100" placeholder="ex : Température four" required>
+              </div>
+              <div class="col-4">
+                <label for="unite" class="form-label">Unité</label>
+                <input id="unite" name="unite" class="form-control" maxlength="20" placeholder="°C">
+              </div>
+            </div>
+
+            <h3 class="uc-section-titre">Automate (Modbus TCP)</h3>
+            <div class="row g-2">
+              <div class="col-12 col-sm-6">
+                <label for="ip" class="form-label">Adresse IP</label>
+                <input id="ip" name="ip" class="form-control" placeholder="192.168.1.10" required>
+              </div>
+              <div class="col-6 col-sm-3">
+                <label for="port" class="form-label">Port</label>
+                <input id="port" name="port" type="number" class="form-control" value="502" min="1" max="65535">
+              </div>
+              <div class="col-6 col-sm-3">
+                <label for="unit_id" class="form-label">Unit ID</label>
+                <input id="unit_id" name="unit_id" type="number" class="form-control" value="1" min="0" max="255">
+              </div>
+            </div>
+
+            <h3 class="uc-section-titre">Registre à lire</h3>
+            <div class="row g-2">
+              <div class="col-8">
+                <label for="type_registre" class="form-label">Type de registre</label>
+                <select id="type_registre" name="type_registre" class="form-select"></select>
+              </div>
+              <div class="col-4">
+                <label for="registre" class="form-label">Adresse</label>
+                <input id="registre" name="registre" type="number" class="form-control" min="0" max="65535" placeholder="0" required>
+              </div>
+              <div class="col-8">
+                <label for="type_donnee" class="form-label">Type de donnée</label>
+                <select id="type_donnee" name="type_donnee" class="form-select"></select>
+              </div>
+              <div class="col-4">
+                <label for="coefficient" class="form-label">Coefficient</label>
+                <input id="coefficient" name="coefficient" class="form-control" value="1" inputmode="decimal">
+              </div>
+              <div class="col-12 form-text mt-1">Valeur affichée = valeur brute × coefficient (ex : 0,1 pour un registre en dixièmes de degré).</div>
+            </div>
+
+            <h3 class="uc-section-titre">Acquisition et alertes</h3>
+            <div class="row g-2">
+              <div class="col-12 col-sm-4">
+                <label for="frequence" class="form-label">Fréquence</label>
+                <select id="frequence" name="frequence" class="form-select"></select>
+              </div>
+              <div class="col-6 col-sm-4">
+                <label for="seuil_min" class="form-label">Seuil min</label>
+                <input id="seuil_min" name="seuil_min" class="form-control" inputmode="decimal" placeholder="aucun">
+              </div>
+              <div class="col-6 col-sm-4">
+                <label for="seuil_max" class="form-label">Seuil max</label>
+                <input id="seuil_max" name="seuil_max" class="form-control" inputmode="decimal" placeholder="aucun">
+              </div>
+            </div>
+
+            <div class="form-check form-switch mt-3">
+              <input class="form-check-input" type="checkbox" role="switch" id="actif" name="actif" checked>
+              <label class="form-check-label" for="actif">Surveillance active</label>
+            </div>
+
+            <div id="zone-message" class="mt-3" aria-live="polite"></div>
+          </div>
+          <div class="card-footer bg-transparent d-flex flex-wrap gap-2 justify-content-end py-3">
+            <button id="bouton-annuler" type="button" class="btn btn-link text-body-secondary me-auto d-none">Annuler</button>
+            <button id="bouton-tester" type="button" class="btn btn-outline-primary"><i class="bi bi-plug me-1"></i>Tester la lecture</button>
+            <button id="bouton-enregistrer" type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Enregistrer</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Liste des variables configurées -->
+      <div class="col-lg-7">
+        <div class="card uc-carte">
+          <div class="card-header d-flex align-items-center justify-content-between">
+            <span><i class="bi bi-list-ul me-2"></i>Variables configurées</span>
+            <span id="compteur" class="badge rounded-pill uc-badge-doux">0</span>
+          </div>
+          <div class="table-responsive">
+            <table class="table uc-table align-middle">
+              <thead>
+                <tr>
+                  <th>Variable</th>
+                  <th>Automate</th>
+                  <th>Registre</th>
+                  <th>Fréq.</th>
+                  <th>État</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="corps-tableau"></tbody>
+            </table>
+          </div>
+          <div id="tableau-vide" class="uc-vide d-none">
+            <i class="bi bi-inbox"></i>
+            Aucune variable pour l'instant.<br>Remplissez le formulaire ou choisissez un exemple.
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Fenêtre de confirmation de suppression -->
+  <div class="modal fade" id="modale-suppression" tabindex="-1" aria-labelledby="titre-suppression" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="titre-suppression">Supprimer la variable ?</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-0">La variable <strong id="nom-suppression"></strong> et <strong>tout son historique de mesures</strong> seront supprimés définitivement.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+          <button type="button" class="btn btn-danger" id="confirmer-suppression"><i class="bi bi-trash me-1"></i>Supprimer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="notifications" class="toast-container position-fixed bottom-0 end-0 p-3"></div>
+
+  <script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script type="module" src="js/configuration.js"></script>
+</body>
+</html>
