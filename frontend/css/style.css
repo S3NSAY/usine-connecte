@@ -177,7 +177,7 @@ a { color: var(--uc-accent); }
 
 /* ---- État vide ---- */
 .uc-vide { text-align: center; padding: 3.5rem 1rem; color: var(--uc-texte-doux); }
-.uc-vide .bi { font-size: 2.5rem; display: block; margin-bottom: 0.75rem; color: var(--uc-accent); }
+.uc-vide > .bi { font-size: 2.5rem; display: block; margin-bottom: 0.75rem; color: var(--uc-accent); }
 
 /* ---- Notifications ---- */
 .toast-container { z-index: 1100; }
