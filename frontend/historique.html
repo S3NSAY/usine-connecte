@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Historique · Usine Connectée</title>
+  <script>
+    try {
+      document.documentElement.setAttribute('data-bs-theme', localStorage.getItem('uc-theme')
+        || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+    } catch (e) { /* stockage indisponible : thème clair */ }
+  </script>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav class="navbar navbar-expand-md navbar-dark uc-navbar sticky-top">
+    <div class="container-xl">
+      <a class="navbar-brand d-flex align-items-center" href="index.html">
+        <span class="uc-logo"><i class="bi bi-cpu"></i></span>Usine Connectée
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Ouvrir le menu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="menu">
+        <ul class="navbar-nav me-auto gap-md-1">
+          <li class="nav-item"><a class="nav-link" href="index.html"><i class="bi bi-speedometer2 me-1"></i>Tableau de bord</a></li>
+          <li class="nav-item"><a class="nav-link" href="configuration.html"><i class="bi bi-sliders me-1"></i>Configuration</a></li>
+          <li class="nav-item"><a class="nav-link active" aria-current="page" href="historique.html"><i class="bi bi-clock-history me-1"></i>Historique</a></li>
+        </ul>
+        <div class="d-flex align-items-center gap-3 py-2 py-md-0">
+          <span id="etat-serveur" class="uc-sante d-flex align-items-center"><span class="uc-pastille attente me-2"></span>Connexion…</span>
+          <button id="bouton-theme" class="btn btn-sm btn-outline-light" type="button" title="Changer de thème" aria-label="Changer de thème"><i class="bi bi-moon-stars"></i></button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container-xl py-4">
+    <div class="uc-entete mb-4">
+      <h1>Historique</h1>
+      <p>Consultez les mesures enregistrées et exportez-les au format CSV</p>
+    </div>
+
+    <!-- Filtres -->
+    <form id="filtres" class="card uc-carte mb-4" novalidate>
+      <div class="card-body">
+        <div class="row g-3 align-items-end">
+          <div class="col-12 col-md-4">
+            <label for="variable" class="form-label">Variable</label>
+            <select id="variable" class="form-select"></select>
+          </div>
+          <div class="col-6 col-md-3">
+            <label for="debut" class="form-label">Du</label>
+            <input id="debut" type="datetime-local" class="form-control" required>
+          </div>
+          <div class="col-6 col-md-3">
+            <label for="fin" class="form-label">Au</label>
+            <input id="fin" type="datetime-local" class="form-control" required>
+          </div>
+          <div class="col-12 col-md-2 d-grid">
+            <button type="submit" class="btn btn-primary" id="bouton-afficher"><i class="bi bi-graph-up me-1"></i>Afficher</button>
+          </div>
+        </div>
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3">
+          <div class="btn-group btn-group-sm" role="group" aria-label="Périodes rapides">
+            <button type="button" class="btn btn-outline-secondary" data-minutes="15">15 min</button>
+            <button type="button" class="btn btn-outline-secondary" data-minutes="60">1 h</button>
+            <button type="button" class="btn btn-outline-secondary" data-minutes="1440">24 h</button>
+            <button type="button" class="btn btn-outline-secondary" data-minutes="10080">7 jours</button>
+          </div>
+          <button type="button" class="btn btn-outline-primary btn-sm" id="bouton-exporter">
+            <i class="bi bi-filetype-csv me-1"></i>Exporter en CSV
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <!-- Statistiques -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3"><div class="uc-carte uc-kpi"><div class="uc-kpi-libelle">Mesures</div><div class="uc-kpi-valeur" id="stat-nombre">—</div></div></div>
+      <div class="col-6 col-lg-3"><div class="uc-carte uc-kpi"><div class="uc-kpi-libelle">Minimum</div><div class="uc-kpi-valeur" id="stat-min">—</div></div></div>
+      <div class="col-6 col-lg-3"><div class="uc-carte uc-kpi"><div class="uc-kpi-libelle">Maximum</div><div class="uc-kpi-valeur" id="stat-max">—</div></div></div>
+      <div class="col-6 col-lg-3"><div class="uc-carte uc-kpi"><div class="uc-kpi-libelle">Moyenne</div><div class="uc-kpi-valeur" id="stat-moyenne">—</div></div></div>
+    </div>
+
+    <!-- Graphique -->
+    <div class="card uc-carte">
+      <div class="card-header d-flex justify-content-between align-items-center gap-2">
+        <span id="titre-graphique"><i class="bi bi-graph-up me-2"></i>Évolution</span>
+        <span id="info-echantillon" class="small text-body-secondary"></span>
+      </div>
+      <div class="card-body">
+        <div class="uc-graphique-grand"><canvas id="graphique" aria-label="Historique de la variable"></canvas></div>
+        <div id="message-graphique" class="uc-vide d-none"></div>
+      </div>
+    </div>
+  </main>
+
+  <div id="notifications" class="toast-container position-fixed bottom-0 end-0 p-3"></div>
+
+  <script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="vendor/chartjs/chart.umd.min.js"></script>
+  <script type="module" src="js/historique.js"></script>
+</body>
+</html>
