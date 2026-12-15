@@ -1,0 +1,10 @@
+# Dépendances (réinstallées avec npm install)
+node_modules/
+
+# Réglages locaux et mots de passe
+.env
+
+# Journaux et fichiers système
+*.log
+.DS_Store
+Thumbs.db
